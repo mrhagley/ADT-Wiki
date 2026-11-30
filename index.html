@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADT+ Technical Training Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: fixed header, left page tree, centered article with floating infobox, prev/next footer. */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1b2430; --muted:#5b6675; --line:#dde2e9;
+  --accent:#0a5ea8; --accent-soft:#e4effa; --warn:#b4540a; --warn-soft:#fdf0e2; --ok:#1c7a4a; --ok-soft:#e3f4ea; --bad:#b3261e; --bad-soft:#fbe9e7;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"IBM Plex Serif",Georgia,serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151c; --panel:#171e28; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2a3443;
+    --accent:#6db3f2; --accent-soft:#16283b; --warn:#f0a35e; --warn-soft:#2e2112; --ok:#6fcf97; --ok-soft:#12281c; --bad:#f2827a; --bad-soft:#2e1816;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151c; --panel:#171e28; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2a3443;
+  --accent:#6db3f2; --accent-soft:#16283b; --warn:#f0a35e; --warn-soft:#2e2112; --ok:#6fcf97; --ok-soft:#12281c; --bad:#f2827a; --bad-soft:#2e1816;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+header.top{position:fixed;inset:0 0 auto 0;height:56px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 18px;z-index:30}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;width:36px;height:36px;font-size:18px;cursor:pointer}
+.brand{font-family:var(--font-head);font-weight:600;font-size:17px;color:var(--ink);white-space:nowrap}
+.brand small{font-family:var(--font-body);font-weight:400;font-size:12px;color:var(--muted);margin-left:8px}
+.search{flex:1;max-width:460px;margin-left:auto;position:relative}
+.search input{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 12px 0 34px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.search svg{position:absolute;left:10px;top:10px;width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+
+nav.side{position:fixed;top:56px;bottom:0;left:0;width:276px;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:14px 10px 40px;z-index:20}
+nav.side h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 10px 6px;font-weight:600}
+nav.side h2:first-child{margin-top:4px}
+nav.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);font-size:14px;line-height:1.35}
+nav.side a:hover{background:var(--bg);text-decoration:none}
+nav.side a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+main{margin-left:276px;padding:76px 28px 60px}
+.wrap{max-width:900px;margin:0 auto}
+article{display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:30px 36px 34px}
+article.show{display:block}
+article:after{content:"";display:table;clear:both}
+.crumb{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+h1{font-family:var(--font-head);font-weight:600;font-size:30px;line-height:1.2;margin:0 0 6px;text-wrap:balance}
+h2{font-family:var(--font-head);font-weight:600;font-size:20px;margin:32px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);text-wrap:balance}
+h3{font-size:15px;margin:20px 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:16.5px;color:var(--muted);max-width:62ch}
+ul,ol{margin:0 0 14px;padding-left:22px;max-width:70ch}
+li{margin:3px 0}
+li ul,li ol{margin:4px 0 4px}
+code,.mono{font-family:var(--font-mono);font-size:13px;background:var(--bg);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+kbd{font-family:var(--font-mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;padding:0 5px;border-radius:4px}
+
+.infobox{float:right;width:290px;margin:4px 0 16px 26px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13.5px}
+.infobox h4{margin:0;padding:8px 12px;background:var(--accent-soft);color:var(--accent);font-size:13px;letter-spacing:.02em;border-radius:8px 8px 0 0}
+.infobox dl{margin:0;padding:6px 12px 10px;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}
+.infobox dt{color:var(--muted)}
+.infobox dd{margin:0;font-variant-numeric:tabular-nums}
+
+.toc{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:10px 16px 10px 14px;margin:6px 0 10px;background:var(--bg);font-size:13.5px;min-width:220px}
+.toc b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.toc ol{margin:0;padding-left:18px}
+
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0;max-width:72ch;font-size:14.5px}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.req{border-color:var(--bad);background:var(--bad-soft)}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.callout b.t{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:0 8px;border-radius:99px;font-size:12px;font-weight:600;line-height:20px}
+.pill.yes{background:var(--ok-soft);color:var(--ok)}
+.pill.no{background:var(--bad-soft);color:var(--bad)}
+
+ol.steps{list-style:none;padding:0;counter-reset:s;max-width:72ch}
+ol.steps>li{counter-increment:s;position:relative;padding:2px 0 2px 38px;margin:8px 0}
+ol.steps>li:before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center}
+:root[data-theme="dark"] ol.steps>li:before{color:#0b1520}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) ol.steps>li:before{color:#0b1520}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0 18px}
+.card{display:block;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--bg);color:var(--ink)}
+.card:hover{border-color:var(--accent);text-decoration:none}
+.card b{display:block;font-size:14.5px;color:var(--accent)}
+.card span{font-size:13px;color:var(--muted)}
+.mod{display:grid;grid-template-columns:34px 1fr;gap:4px 12px;align-items:baseline;margin:8px 0}
+.mod i{font-style:normal;font-family:var(--font-mono);color:var(--muted);font-size:13px}
+
+figure{margin:14px 0 18px}
+figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+details.slides{clear:both;margin:26px 0 0;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+details.slides summary{cursor:pointer;padding:9px 14px;font-size:13.5px;font-weight:500;color:var(--muted)}
+details.slides[open] summary{border-bottom:1px solid var(--line)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;padding:12px}
+.gal button{all:unset;cursor:zoom-in;display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.gal button:focus-visible{outline:2px solid var(--accent)}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.gal span{display:block;font-size:11.5px;color:var(--muted);padding:2px 6px 4px}
+
+
+.ph{padding:10px 12px 0;display:flex;gap:8px;justify-content:center}
+.ph img{display:block;max-width:100%;max-height:250px;width:auto;height:auto;object-fit:contain;background:#eef1f5;border-radius:6px;flex:0 1 auto;min-width:0}
+.ph.two img{max-width:calc(50% - 4px)}
+.figrow{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 18px;align-items:flex-end}
+.figrow figure{margin:0;flex:0 1 auto;max-width:230px}
+.figrow.wide figure{max-width:100%}
+.figrow img{display:block;max-width:100%;max-height:210px;width:auto;height:auto;background:#eef1f5;border:1px solid var(--line);border-radius:8px}
+.figrow.wide img{max-height:none}
+.srow{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 20px;clear:both}
+.srow button{all:unset;cursor:zoom-in;display:block;flex:1 1 280px;max-width:430px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);box-sizing:border-box}
+.srow button:focus-visible{outline:2px solid var(--accent)}
+.srow img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.srow span{display:block;font-size:11.5px;color:var(--muted);padding:3px 8px 4px;background:var(--bg)}
+.badge{display:block;clear:both;width:56px;height:auto;margin:22px 0 0 auto;background:#fff;border-radius:6px;padding:4px 6px}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:22px;max-width:900px;font-size:14px}
+.pn a{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--panel)}
+.pn a small{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+.pn a:last-child{text-align:right}
+.pn a:hover{border-color:var(--accent);text-decoration:none}
+
+#results{display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px 30px}
+#results.show{display:block}
+#results h1{font-size:22px}
+.hit{padding:10px 0;border-bottom:1px solid var(--line)}
+.hit:last-child{border:0}
+.hit a{font-weight:600}
+.hit small{display:block;color:var(--muted)}
+.hit p{margin:2px 0 0;font-size:14px;color:var(--ink)}
+mark{background:#ffe58a;color:#1b2430;border-radius:2px;padding:0 1px}
+
+#lb{position:fixed;inset:0;background:rgba(8,12,18,.88);display:none;align-items:center;justify-content:center;z-index:100;flex-direction:column;gap:10px;padding:16px}
+#lb.on{display:flex}
+#lb img{max-width:min(1100px,94vw);max-height:80vh;border-radius:6px;background:#fff}
+#lb .bar{display:flex;gap:10px;align-items:center;color:#e6ebf2;font-size:14px}
+#lb button{background:#243044;color:#e6ebf2;border:1px solid #3a4a62;border-radius:6px;padding:6px 14px;font:inherit;cursor:pointer}
+
+@media (max-width:900px){
+  .menu-btn{display:block}
+  .brand small{display:none}
+  nav.side{transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.2)}
+  body.open nav.side{transform:none}
+  main{margin-left:0;padding:72px 12px 40px}
+  article{padding:20px 16px 24px}
+  h1{font-size:25px}
+  .infobox{float:none;width:100%;margin:10px 0 16px}
+}
+@media (prefers-reduced-motion:reduce){nav.side{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle page list">&#9776;</button>
+  <a class="brand" href="#home">ADT+ Training Wiki<small>Smart Home Dealer Technical Training</small></a>
+  <label class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search all pages" autocomplete="off" aria-label="Search all pages">
+  </label>
+</header>
+<nav class="side" id="nav" aria-label="Pages"></nav>
+<main>
+<div class="wrap">
+<div id="results"></div>
+
+<!-- ============ HOME ============ -->
+<article id="home" data-group="Start here" data-title="Home">
+  <h1>ADT+ Smart Home Technical Training</h1>
+  <p class="lead">Reference wiki for dealer technicians installing the ADT+ Smart Home Security system (V5): the hardware, the Dealer Tech App, the customer ADT+ app, Google integration, and the confirmation BOT.</p>
+  <h2>Training modules</h2>
+  <div class="mod"><i>01</i><span><a href="#hardware-overview"><b>Get to know the hardware</b></a> technical specifications for every device.</span></div>
+  <div class="mod"><i>02</i><span><a href="#install-five-steps"><b>Dealer Tech App</b></a> Okta authentication, tech app overview, learning sensors and devices.</span></div>
+  <div class="mod"><i>03</i><span><a href="#app-create-account"><b>ADT+ app (customer)</b></a> overview and functionality.</span></div>
+  <div class="mod"><i>04</i><span><a href="#google-camera-linking"><b>ADT+ and Google integration</b></a> Google camera view and Smart Home integration.</span></div>
+  <div class="mod"><i>05</i><span><a href="#bot-checklist"><b>Confirmation BOT</b></a> ADT+ installation account confirmation.</span></div>
+  <div class="mod"><i>06</i><span><a href="#resources"><b>Q&amp;A and resources</b></a> ADT Authorized Dealer Technical SharePoint overview.</span></div>
+
+  <h2>Most-used pages</h2>
+  <div class="cards">
+    <a class="card" href="#install-five-steps"><b>Install in five steps</b><span>The whole job on one page.</span></a>
+    <a class="card" href="#connect-base"><b>Connecting the base unit</b><span>Tech App activation and LED colors.</span></a>
+    <a class="card" href="#signal-validation"><b>Signal validation</b><span>Required before the BOT.</span></a>
+    <a class="card" href="#panel-capacity"><b>Panel capacity</b><span>Limits for every device type.</span></a>
+    <a class="card" href="#zwave-devices"><b>Compatible Z-Wave devices</b><span>Lights, locks, thermostats.</span></a>
+    <a class="card" href="#bot-submit"><b>Submitting the BOT request</b><span>Step by step, with failure handling.</span></a>
+  </div>
+
+  <h2>Quick facts</h2>
+  <div class="tbl"><table>
+    <tr><td>Base to sensor radio</td><td>DECT ULE, 1.9 GHz</td></tr>
+    <tr><td>Base range</td><td>230 ft indoors, 2,000 ft line of sight outdoors</td></tr>
+    <tr><td>Sensors per panel</td><td>128 (250 devices of all kinds)</td></tr>
+    <tr><td>Siren output</td><td>85 dB at 10 ft</td></tr>
+    <tr><td>Backup battery</td><td>Up to 24 hours on the base, keypad, touchscreen, extender, translator</td></tr>
+    <tr><td>Cellular</td><td>Dual eSIM: FirstNet and Verizon</td></tr>
+    <tr><td>Tech App sign-in</td><td>Okta, <span class="mono">adt.okta.com</span></td></tr>
+    <tr><td>Customer web portal</td><td><span class="mono">plus.adt.com</span> (no camera view)</td></tr>
+  </table></div>
+  <div class="callout"><b class="t">About this wiki</b><p>Rebuilt from the 127-slide deck “ADT+ Smart Home Dealer Technical Training”. Device photos from the deck are on the hardware pages, and the deck’s screenshots sit next to the steps they illustrate. Click any slide to enlarge it, then use the arrow keys to move between slides.</p></div>
+</article>
+
+<!-- ============ HARDWARE ============ -->
+<article id="hardware-overview" data-group="Hardware" data-title="Hardware overview">
+  <div class="crumb">Hardware</div>
+  <h1>Hardware overview</h1>
+  <p class="lead">Every device in the ADT+ V5 system, and where to read more about each.</p>
+  <figure><img src="img/p-003.jpg" alt="All ADT+ hardware: base, keypad, touchscreen, translator, key fob, range extender, sensors, siren, glass break and temperature sensor" loading="lazy"><figcaption>Slide 3: the full device family.</figcaption></figure>
+  <div class="tbl"><table>
+    <tr><th>Device</th><th>What it does</th></tr>
+    <tr><td><a href="#base-unit">ADT Base Unit</a></td><td>Brains of the system. Connects sensors, detectors and automation to the ADT cloud over Wi-Fi and cellular.</td></tr>
+    <tr><td><a href="#keypad">Keypad</a></td><td>Arm and disarm with a status LED halo.</td></tr>
+    <tr><td><a href="#touchscreen">Touchscreen</a></td><td>8" wall-mounted control point at the main entry.</td></tr>
+    <tr><td><a href="#door-window-sensors">Door/window sensors</a></td><td>Standard and Premium (shock sensing and bypass).</td></tr>
+    <tr><td><a href="#motion-sensor">Motion sensor</a></td><td>Hallways and large interior spaces; pet-tolerant under 85 lb.</td></tr>
+    <tr><td><a href="#glass-break-sensor">Glass break sensor</a></td><td>Listens for breaking glass 2 to 25 ft away.</td></tr>
+    <tr><td><a href="#life-safety-devices">Life safety devices</a></td><td>Smoke, CO and heat detectors in four variants.</td></tr>
+    <tr><td><a href="#indoor-siren">Indoor siren</a></td><td>Reinforces the base alarm sound.</td></tr>
+    <tr><td><a href="#water-temp-sensor">Water and temperature sensor</a></td><td>Floods, frozen pipes, overheating.</td></tr>
+    <tr><td><a href="#key-fob">Key fob</a></td><td>Arm, disarm and panic from up to about 75 ft.</td></tr>
+    <tr><td><a href="#range-extender">Range extender</a></td><td>Repeats the DECT ULE signal to far corners.</td></tr>
+    <tr><td><a href="#translator">Translator</a></td><td>Brings legacy wired and wireless sensors onto the V5 base.</td></tr>
+    <tr><td><a href="#live-light">Live Light yard sign</a></td><td>Lights up when an ADT alarm triggers.</td></tr>
+  </table></div>
+  <p>Also see <a href="#panel-capacity">panel capacity</a> and <a href="#dect-ule">DECT ULE</a>, the radio all of these devices use.</p>
+</article>
+
+<article id="base-unit" data-group="Hardware" data-title="ADT Base Unit">
+  <div class="crumb">Hardware</div>
+  <h1>ADT Base Unit</h1>
+  <p class="lead">The brains of the security system. It connects sensors, detectors and automation devices to the ADT cloud over Wi-Fi and cellular.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/base-front.jpg" alt="ADT Base Unit" loading="lazy"></div><h4>At a glance</h4><dl>
+    <dt>Cellular</dt><dd>Dual eSIM: FirstNet and Verizon</dd>
+    <dt>Wi-Fi</dt><dd>2.4 or 5 GHz required</dd>
+    <dt>Setup radio</dt><dd>Bluetooth Low Energy</dd>
+    <dt>Device radio</dt><dd>DECT ULE</dd>
+    <dt>Range</dt><dd>230 ft indoors; 2,000 ft line of sight outdoors</dd>
+    <dt>Capacity</dt><dd>128 sensors, 128 Z-Wave devices</dd>
+    <dt>Siren</dt><dd>85 dB at 10 ft</dd>
+    <dt>AC input</dt><dd>100–120 V, 50–60 Hz</dd>
+    <dt>DC output</dt><dd>12 V, 1.5 A</dd>
+    <dt>Backup</dt><dd>Li-ion, up to 24 h</dd>
+    <dt>Operating temp</dt><dd>32–122 °F (0–50 °C)</dd>
+    <dt>Size</dt><dd>3.5" dia. × 5.7" (115 × 145 mm)</dd>
+  </dl></aside>
+  <h2>Features</h2>
+  <ul>
+    <li>Talks to the ADT cloud over Wi-Fi and cellular.</li>
+    <li>24-hour battery backup keeps the system protected around the clock.</li>
+    <li>Built-in speaker and alarm siren.</li>
+    <li>Indoor use only.</li>
+  </ul>
+  <h2>Radios and connectivity</h2>
+  <ul>
+    <li>Wi-Fi at 2.4 or 5 GHz is required.</li>
+    <li>Bluetooth Low Energy is used for initial setup only.</li>
+    <li>DECT ULE carries all traffic to sensors and devices. See <a href="#dect-ule">DECT ULE</a>.</li>
+  </ul>
+  <h2>Physical features</h2>
+  <p>The slide labels a reset button, power input, retaining screw and backup battery on the unit. The activation QR code is on the bottom of the base (see <a href="#connect-base">connecting the base unit</a>).</p><div class="figrow"><figure><img src="dev/base-bottom.jpg" alt="Underside of the base: product label and QR code" loading="lazy"><figcaption>Underside of the base: product label and QR code</figcaption></figure></div>
+  <p>See <a href="#panel-capacity">panel capacity</a> for per-device limits.</p>
+</article>
+
+<article id="panel-capacity" data-group="Hardware" data-title="Panel capacity">
+  <div class="crumb">Hardware</div>
+  <h1>Panel capacity</h1>
+  <p class="lead">How many of each device one ADT Base can support.</p>
+  <div class="tbl"><table>
+    <tr><th>Device</th><th class="n">Capacity</th></tr>
+    <tr><td>User codes</td><td class="n">64</td></tr>
+    <tr><td>Sensors (doors/windows, motions, smoke, flood/temp)</td><td class="n">128</td></tr>
+    <tr><td>Translators</td><td class="n">4</td></tr>
+    <tr><td>Alarm range extenders</td><td class="n">8</td></tr>
+    <tr><td>Max Google cams *</td><td class="n">10</td></tr>
+    <tr><td>Max touchscreens</td><td class="n">8</td></tr>
+    <tr><td>Max keypads</td><td class="n">8</td></tr>
+    <tr><td>Max Z-Wave devices</td><td class="n">128</td></tr>
+    <tr><td>Max sirens</td><td class="n">8</td></tr>
+    <tr><td>Key fobs</td><td class="n">32</td></tr>
+    <tr><td>Smart lights / locks / thermostats **</td><td class="n">Up to 128 in combination with locks, thermostats and smart lights</td></tr>
+    <tr><td>Overhead garage door openers ***</td><td class="n">Up to 128 in the same combined pool</td></tr>
+    <tr><td><b>Total devices of all kinds</b></td><td class="n"><b>250</b></td></tr>
+  </table></div>
+  <div class="callout warn"><b class="t">Footnotes</b>
+    <ul>
+      <li>* The camera limit comes from bandwidth and latency, not panel capacity. It applies to all panels.</li>
+      <li>** Z-Wave thermostats only. Google thermostats integrate with the ADT+ app, not the ADT Base.</li>
+      <li>*** Z-Wave openers only. MyQ is not compatible.</li>
+    </ul>
+  </div>
+</article>
+
+<article id="keypad" data-group="Hardware" data-title="Keypad">
+  <div class="crumb">Hardware</div>
+  <h1>ADT Keypad</h1>
+  <p class="lead">A compact keypad with a color-coded LED halo for at-a-glance system status.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/keypad.jpg" alt="ADT Keypad with blue LED halo" loading="lazy"></div><h4>At a glance</h4><dl>
+    <dt>Radio</dt><dd>DECT ULE to the base</dd>
+    <dt>Buttons</dt><dd>18 backlit capacitive</dd>
+    <dt>Proximity</dt><dd>Wakes within 3 ft</dd>
+    <dt>AC input</dt><dd>100–120 V, 50–60 Hz</dd>
+    <dt>DC output</dt><dd>12 V, 1.5 A</dd>
+    <dt>Backup</dt><dd>Li-ion, up to 24 h</dd>
+    <dt>Operating temp</dt><dd>32–122 °F (0–50 °C)</dd>
+    <dt>Keypad size</dt><dd>4.52" dia. × 0.9" (115 × 23 mm)</dd>
+    <dt>With desk mount</dt><dd>4.52" × 4.95" × 2.28" (115 × 125.8 × 58.12 mm)</dd>
+  </dl></aside>
+  <h2>Features</h2>
+  <ul>
+    <li>Sits on a desk with the included desk mount (self-setup), or mounts on a wall with the included wall mount (pro install).</li>
+    <li>The LED halo changes color, brightness and blink rate to show system status.</li>
+    <li>The built-in proximity sensor turns the keypad on when someone is within 3 ft.</li>
+    <li>Built-in speakers; 24-hour battery backup; indoor use only.</li>
+    <li>Made with 60% recycled plastics and designed for disassembly.</li>
+    <li>A battery wall mount accessory is sold separately.</li>
+  </ul>
+  <h2>Mounting</h2>
+  <p>The desk-mount version plugs into AC. The wall-mount version is professionally installed with power wiring. Both use DECT ULE to the base, have built-in speakers and a built-in lithium-ion backup battery that lasts up to 24 hours.</p>
+  <div class="callout"><b class="t">Setup</b><p>Device setup is completed in the customer's ADT+ app.</p></div>
+  <h2>LED halo</h2>
+  <p>The halo looks different for system arming, entry countdown and system alarmed.</p><div class="figrow"><figure><img src="dev/halo-arming.jpg" alt="System arming" loading="lazy"><figcaption>System arming</figcaption></figure><figure><img src="dev/halo-entry.jpg" alt="Entry countdown" loading="lazy"><figcaption>Entry countdown</figcaption></figure><figure><img src="dev/halo-alarm.jpg" alt="System alarmed" loading="lazy"><figcaption>System alarmed</figcaption></figure></div><h2>Key layout</h2><div class="figrow"><figure><img src="dev/keypad-layout.jpg" alt="Key layout" loading="lazy"><figcaption>Key layout</figcaption></figure><figure><img src="dev/keypad-legend.jpg" alt="Legend: arm states and emergency keys" loading="lazy"><figcaption>Legend: arm states and emergency keys</figcaption></figure></div>
+</article>
+
+<article id="touchscreen" data-group="Hardware" data-title="Touchscreen">
+  <div class="crumb">Hardware</div>
+  <h1>ADT Touchscreen</h1>
+  <p class="lead">An 8" LCD touchscreen for controlling the system at the main entry point of the home.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/touchscreen.jpg" alt="ADT Touchscreen" loading="lazy"></div><h4>At a glance</h4><dl>
+    <dt>Size</dt><dd>8" × 5.4" × 0.55"</dd>
+    <dt>Mounting</dt><dd>Wall</dd>
+    <dt>Operating temp</dt><dd>32–122 °F, indoor only</dd>
+    <dt>Backup</dt><dd>Built-in Li-ion</dd>
+    <dt>Network</dt><dd>Wi-Fi with WPA2 security</dd>
+  </dl></aside>
+  <h2>Features</h2>
+  <ul>
+    <li>Proximity sensor wakes the screen within 3 ft.</li>
+    <li>Built-in microphone and speaker.</li>
+    <li>Ambient light sensor adjusts brightness automatically.</li>
+    <li>Screen saver shows date, time, system status and (future feature) weather.</li>
+    <li>Made with 60% recycled plastics.</li>
+  </ul>
+  <h2>Functions</h2>
+  <p>Arm and disarm, trigger a panic alarm, view system history, view and edit settings, and control Z-Wave smart devices.</p>
+  <h2>Power wire runs</h2>
+  <p>Maximum run length by wire gauge when powering the touchscreen with low-voltage wire:</p>
+  <div class="tbl"><table>
+    <tr><th>Wire gauge</th><th class="n">Max length (ft)</th></tr>
+    <tr><td>24 AWG</td><td class="n">188</td></tr>
+    <tr><td>22 AWG</td><td class="n">327</td></tr>
+    <tr><td>20 AWG</td><td class="n">512</td></tr>
+    <tr><td>18 AWG</td><td class="n">707</td></tr>
+  </table></div>
+  <p>Setup is covered in <a href="#touchscreen-setup">touchscreen setup and login</a>. Cameras on the touchscreen are covered in <a href="#google-camera-views">Google camera views</a>.</p>
+</article>
+
+<article id="dect-ule" data-group="Hardware" data-title="DECT ULE">
+  <div class="crumb">Hardware</div>
+  <h1>DECT ULE</h1>
+  <p class="lead">The 1.9 GHz low-energy radio that links the base to every sensor, keypad, siren, fob and extender.</p>
+  <h2>Why it matters</h2>
+  <div class="tbl"><table>
+    <tr><th>Benefit</th><th>Detail</th></tr>
+    <tr><td>Quiet band</td><td>At 1.9 GHz it is like an empty room with two people talking. Other protocols are far more crowded: 2.4/5 GHz is crowded, Command SiX sits on 2.4 GHz (very crowded), PowerG is on 900 MHz (less crowded).</td></tr>
+    <tr><td>More secure</td><td>AES 128-CCM authentication and encryption. The training deck cites security writers noting that brute-forcing a 128-bit AES key would take an impractical span of time, and that AES has never been cracked.</td></tr>
+    <tr><td>Low energy</td><td>Power draw varies with the device's distance from the base. Batteries last 5 to 7 years, and devices can hibernate and wake in milliseconds.</td></tr>
+  </table></div>
+  <h2>Devices that use DECT ULE</h2>
+  <p>Keypad, door/window sensors, motion sensor, glass break sensor, life safety devices, indoor siren, water and temperature sensor, key fob, range extender, translator and Live Light all communicate with the base this way.</p>
+</article>
+
+<article id="door-window-sensors" data-group="Hardware" data-title="Door/window sensors">
+  <div class="crumb">Hardware</div>
+  <h1>Door/window sensors</h1>
+  <p class="lead">Two versions: Standard, and Premium with shock sensing and a bypass button.</p>
+  <aside class="infobox"><div class="ph two"><img src="dev/dws-standard.jpg" alt="Standard door/window sensor and magnet" loading="lazy"><img src="dev/dws-premium.jpg" alt="Premium door/window sensor and magnet" loading="lazy"></div><h4>Both versions</h4><dl>
+    <dt>Radio</dt><dd>DECT ULE</dd>
+    <dt>Battery</dt><dd>1 replaceable CR2, included</dd>
+    <dt>Operating temp</dt><dd>32–131 °F (0–55 °C)</dd>
+    <dt>Use</dt><dd>Indoor only</dd>
+    <dt>Spacer part #</dt><dd class="mono">DWSHIM-SR</dd>
+    <dt>In the box</dt><dd>Screws, anchors, double-sided tape, alcohol wipe</dd>
+  </dl></aside>
+  <h2>Standard sensor</h2>
+  <ul>
+    <li>LED pairing indicator makes installation easy.</li>
+    <li>Mount with screws, or with double-sided tape and glue.</li>
+    <li>Sensor and magnet must be no more than 1/2" apart when the door or window is closed.</li>
+    <li>Sensor spacers are sold separately.</li>
+    <li>Black and brown sensor and magnet covers will be sold separately to match home décor.</li>
+  </ul><div class="figrow"><figure><img src="dev/dws-gap.jpg" alt="Sensor and magnet must stay within 1/2 in" loading="lazy"><figcaption>Sensor and magnet must stay within 1/2 in</figcaption></figure></div>
+  <h2>Premium sensor</h2>
+  <ul>
+    <li>Everything above, plus:</li>
+    <li><b>Shock sensor</b> detects abrupt, forcible attempts at entry.</li>
+    <li><b>Bypass button</b> lets the user temporarily bypass the sensor so opening it does not trigger an alarm.</li>
+  </ul><div class="figrow"><figure><img src="dev/dws-open.jpg" alt="Inside the premium sensor, with its CR2 battery" loading="lazy"><figcaption>Inside the premium sensor, with its CR2 battery</figcaption></figure><figure><img src="dev/dws-contact.jpg" alt="External contact" loading="lazy"><figcaption>External contact</figcaption></figure><figure><img src="dev/dws-pigtail.jpg" alt="External contact pigtail wire" loading="lazy"><figcaption>External contact pigtail wire</figcaption></figure></div>
+  <div class="callout warn"><b class="t">Install tips</b>
+    <ul>
+      <li>Pay attention to alignment: both parts have alignment dimples.</li>
+      <li>Magnets ship in three pieces. Assemble before use.</li>
+    </ul>
+  </div>
+  <p>Learning and per-zone settings for Premium sensors are in <a href="#learn-sensors">learning sensors</a>. Customer-side settings are in <a href="#app-devices">ADT+ app devices</a>.</p>
+</article>
+
+<article id="motion-sensor" data-group="Hardware" data-title="Motion sensor">
+  <div class="crumb">Hardware</div>
+  <h1>Motion sensor</h1>
+  <p class="lead">Detects motion to secure hallways and large interior spaces.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/motion.jpg" alt="Motion sensor" loading="lazy"></div><h4>At a glance</h4><dl>
+    <dt>Coverage</dt><dd>35' × 35' area</dd>
+    <dt>Pets</dt><dd>Ignores animals under 85 lb</dd>
+    <dt>Battery</dt><dd>1 replaceable CR123a, included</dd>
+    <dt>Operating temp</dt><dd>32–131 °F (0–55 °C)</dd>
+    <dt>Radio</dt><dd>DECT ULE</dd>
+    <dt>Use</dt><dd>Indoor only</dd>
+  </dl></aside>
+  <ul>
+    <li>Ignoring animals under 85 pounds reduces the chance of false alarms.</li>
+    <li>LED pairing indicator makes installation easy.</li>
+  </ul><div class="figrow"><figure><img src="dev/motion-flat.jpg" alt="Flat mount" loading="lazy"><figcaption>Flat mount</figcaption></figure><figure><img src="dev/motion-corner.jpg" alt="Corner mount" loading="lazy"><figcaption>Corner mount</figcaption></figure><figure><img src="dev/motion-placement.jpg" alt="Placement guide" loading="lazy"><figcaption>Placement guide</figcaption></figure></div>
+  <p>Walk-test motions with the Tech App: see <a href="#tech-app-tools">Tech App tools</a>.</p>
+</article>
+
+<article id="glass-break-sensor" data-group="Hardware" data-title="Glass break sensor">
+  <div class="crumb">Hardware</div>
+  <h1>Glass break sensor</h1>
+  <p class="lead">Listens for breaking glass and alerts the customer in the ADT+ app.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/glass.jpg" alt="Glass break sensor" loading="lazy"></div><h4>At a glance</h4><dl>
+    <dt>Detection range</dt><dd>2 to 25 ft, same room</dd>
+    <dt>Mount height</dt><dd>At least 6.5 ft above floor</dd>
+    <dt>Mount surface</dt><dd>Wall or ceiling</dd>
+    <dt>Tester</dt><dd>FG-701 (mandatory)</dd>
+  </dl></aside>
+  <ul>
+    <li>Perimeter protection for first-level windows and glass doors.</li>
+    <li>Machine learning improves detection accuracy and reduces false alarms.</li>
+    <li>The ADT+ app alerts the customer if the sensor is tampered with.</li>
+    <li>LED pairing indicator makes installation easy.</li>
+  </ul>
+  <div class="callout req"><b class="t">Required</b><p>The Glass Break Tester (FG-701) is mandatory when installing this sensor.</p></div>
+  <p>Mount with the included screws or double-sided tape. When using tape, always clean the mounting surface with alcohol first.</p><div class="figrow wide"><figure><img src="dev/glass-placement.jpg" alt="Placement guide" loading="lazy"><figcaption>Placement guide</figcaption></figure></div>
+</article>
+
+<article id="life-safety-devices" data-group="Hardware" data-title="Life safety devices">
+  <div class="crumb">Hardware</div>
+  <h1>Life safety devices</h1>
+  <p class="lead">Four detector variants share the same radio, siren level and temperature rating.</p><aside class="infobox"><div class="ph"><img src="dev/lifesafety.jpg" alt="Life safety detector" loading="lazy"></div><h4>Shared specs</h4><dl><dt>Radio</dt><dd>DECT ULE</dd><dt>Siren</dt><dd>85 dB at 10 ft</dd><dt>Operating temp</dt><dd>32–100 °F</dd><dt>Use</dt><dd>Indoor only</dd></dl></aside>
+  <div class="tbl"><table>
+    <tr><th>Variant</th><th>Sensing</th><th>Batteries (CR123a)</th></tr>
+    <tr><td>Smoke, CO and heat</td><td>Photoelectric smoke; electrochemical CO; heat by rate-of-rise plus fixed temperature</td><td class="n">3</td></tr>
+    <tr><td>Smoke and heat</td><td>Photoelectric smoke; heat by rate-of-rise plus fixed temperature</td><td class="n">3</td></tr>
+    <tr><td>CO</td><td>Electrochemical</td><td class="n">2</td></tr>
+    <tr><td>Heat</td><td>Rate-of-rise of 15 °F/min within 60 seconds, plus fixed 135 °F</td><td class="n">2</td></tr>
+  </table></div>
+  <h2>Shared specs</h2>
+  <ul>
+    <li>DECT ULE to the base.</li>
+    <li>Alarm siren: 85 dB at 10 ft.</li>
+    <li>Operating temperature: 32–100 °F (0–38 °C). Indoor use only.</li>
+    <li>Heat detection: fixed temperature of 135 °F.</li>
+  </ul>
+  <h2>Mounting distances</h2>
+  <ul>
+    <li><b>Wall mount:</b> 4 to 12 inches below the ceiling.</li>
+    <li><b>Ceiling mount:</b> at least 4 inches away from the wall.</li>
+  </ul>
+  <p>Learning these devices is slightly different from other sensors: see <a href="#learn-sensors">learning sensors</a>. Test them with the button on the device, not through the app.</p>
+</article>
+
+<article id="indoor-siren" data-group="Hardware" data-title="Indoor siren">
+  <div class="crumb">Hardware</div>
+  <h1>Indoor siren</h1>
+  <p class="lead">Place it around the home to reinforce the alarm sound of the base.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/siren.jpg" alt="Indoor siren" loading="lazy"></div><h4>At a glance</h4><dl>
+    <dt>Sound</dt><dd>85 dB at 10 ft</dd>
+    <dt>Battery</dt><dd>2 × CR123a, included</dd>
+    <dt>Operating temp</dt><dd>32–131 °F (0–55 °C)</dd>
+    <dt>Radio</dt><dd>DECT ULE</dd>
+    <dt>Use</dt><dd>Indoor only</dd>
+  </dl></aside>
+  <ul>
+    <li>The ADT+ app alerts the customer if the siren is tampered with.</li>
+    <li>LED pairing indicator makes installation easy.</li>
+    <li>A maximum of 8 sirens per panel; see <a href="#panel-capacity">panel capacity</a>.</li>
+  </ul><div class="figrow wide"><figure><img src="dev/siren-sounds.jpg" alt="Alarm sound patterns from the deck" loading="lazy"><figcaption>Alarm sound patterns from the deck</figcaption></figure></div>
+</article>
+
+<article id="water-temp-sensor" data-group="Hardware" data-title="Water and temperature sensor">
+  <div class="crumb">Hardware</div>
+  <h1>Water and temperature sensor</h1>
+  <p class="lead">Detects water and extreme temperatures. Good for basements prone to flooding, frozen pipes, or pets at risk if the air conditioning fails.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/water.jpg" alt="Water and temperature sensor with probe" loading="lazy"></div><h4>At a glance</h4><dl>
+    <dt>Temperature range</dt><dd>32–104 °F</dd>
+    <dt>Operating temp</dt><dd>32–131 °F (0–55 °C)</dd>
+    <dt>Battery</dt><dd>1 × CR123a, included</dd>
+    <dt>Radio</dt><dd>DECT ULE</dd>
+    <dt>Use</dt><dd>Indoor only</dd>
+  </dl></aside>
+  <ul>
+    <li>Place on a surface, or mount on a wall and use the external probe to detect water. Probe, screws and double-sided tape are included.</li>
+    <li>Hot, warm or cold temperature configuration is a future feature.</li>
+    <li>LED pairing indicator makes installation easy.</li>
+  </ul>
+</article>
+
+<article id="key-fob" data-group="Hardware" data-title="Key fob">
+  <div class="crumb">Hardware</div>
+  <h1>Key fob</h1>
+  <p class="lead">A portable controller for arming, disarming and sending a panic signal.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/fob.jpg" alt="Key fob" loading="lazy"></div><h4>At a glance</h4><dl>
+    <dt>Battery</dt><dd>1 × CR2450, included</dd>
+    <dt>Range</dt><dd>About 75 ft from the base</dd>
+    <dt>Operating temp</dt><dd>32–131 °F (0–55 °C)</dd>
+    <dt>Size</dt><dd>1.46" × 2.7" × 0.43" (37 × 68.5 × 10.92 mm)</dd>
+    <dt>Capacity</dt><dd>32 per panel</dd>
+  </dl></aside>
+  <ul>
+    <li>LED indicator and a keychain ring.</li>
+    <li>When in range, arms or disarms the system and sends a panic signal to the monitoring center (if professionally monitored).</li>
+    <li>Range varies with house construction; 75 ft is generally enough.</li>
+  </ul>
+  <div class="callout"><b class="t">Setup</b><p>Device setup is completed in the customer's ADT+ app.</p></div>
+</article>
+
+<article id="range-extender" data-group="Hardware" data-title="Range extender">
+  <div class="crumb">Hardware</div>
+  <h1>Range extender (repeater)</h1>
+  <p class="lead">Extends the signal from the base to sensors and devices.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/extender.jpg" alt="Range extender" loading="lazy"></div><h4>At a glance</h4><dl>
+    <dt>Power</dt><dd>AC plug, 100–120 V, 50–60 Hz, 0.07 A max</dd>
+    <dt>Backup</dt><dd>24 hours</dd>
+    <dt>Operating temp</dt><dd>32–104 °F (0–40 °C)</dd>
+    <dt>Size</dt><dd>4.4" × 2.59" × 1.16" (112 × 66 × 29.5 mm)</dd>
+    <dt>Range</dt><dd>Pending long range test</dd>
+    <dt>Capacity</dt><dd>8 per panel</dd>
+  </dl></aside>
+  <ul>
+    <li>LED pairing indicator for easy install.</li>
+    <li>Optional screw secures the extender to the outlet so it cannot be unplugged by accident.</li>
+    <li>Indoor use only; uses DECT ULE.</li>
+  </ul><div class="figrow"><figure><img src="dev/extender-leds.jpg" alt="Status LEDs: Power, Base, Sensors" loading="lazy"><figcaption>Status LEDs: Power, Base, Sensors</figcaption></figure><figure><img src="dev/extender-back.jpg" alt="Rear of the extender" loading="lazy"><figcaption>Rear of the extender</figcaption></figure></div>
+  <h2>When to use an extender</h2>
+  <ul>
+    <li>A large home where devices are too far from the base or have weak signal.</li>
+    <li>Some devices frequently lose or have poor connection in certain parts of the home.</li>
+    <li>A detached garage, back house or guest home.</li>
+    <li>Walls, metal or floors block the signal.</li>
+  </ul>
+</article>
+
+<article id="translator" data-group="Hardware" data-title="Translator">
+  <div class="crumb">Hardware</div>
+  <h1>Translator</h1>
+  <p class="lead">Connects customers with existing compatible sensors to the V5 system, so nothing has to be replaced.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/translator.jpg" alt="Translator" loading="lazy"></div><h4>At a glance</h4><dl>
+    <dt>Per base</dt><dd>4 translators</dd>
+    <dt>Wireless zones</dt><dd>64 per translator</dd>
+    <dt>Wired zones</dt><dd>8 per translator</dd>
+    <dt>AC in</dt><dd>100–120 V, 60 Hz, 0.8 A</dd>
+    <dt>DC out</dt><dd>12 V, 2.0 A</dd>
+    <dt>Wired zone / aux</dt><dd>12 V DC at 600 mA each</dd>
+    <dt>Backup battery</dt><dd>12 V 7 Ah sealed lead acid, not included</dd>
+    <dt>Operating temp</dt><dd>32–104 °F, 0–95% humidity, non-condensing</dd>
+    <dt>Size</dt><dd>9.6" × 7.87" × 3.15" (245 × 200 × 80 mm)</dd>
+  </dl></aside>
+  <h2>Benefits</h2>
+  <ul>
+    <li>Saves cost: no need to replace compatible sensors already in the home.</li>
+    <li>Supports most previously pro-installed ADT sensors and devices, plus compatible competitor devices.</li>
+    <li>Replaces an outdated panel with a compact design.</li>
+    <li>No need to refit, alter or repaint walls for new sensors.</li>
+    <li>LED pairing indicator for fast installation; tamper alerts in the ADT+ app; 24-hour backup.</li>
+  </ul><div class="figrow"><figure><img src="dev/translator-battery.jpg" alt="12 V 7 Ah sealed lead acid backup battery (not included)" loading="lazy"><figcaption>12 V 7 Ah sealed lead acid backup battery (not included)</figcaption></figure><figure><img src="dev/translator-board.jpg" alt="Terminal board inside the translator" loading="lazy"><figcaption>Terminal board inside the translator</figcaption></figure></div>
+  <h2>Compatibility</h2>
+  <div class="tbl"><table>
+    <tr><th>Compatible</th><th>Not compatible</th></tr>
+    <tr><td>Hardwired sensors<br>Wireless RF sensors from Honeywell/Resideo and 2GIG (345 MHz)<br>DSC (433 MHz)<br>Qolsys S-Line (319 MHz)<br>GE/Interlogic (319 MHz)</td>
+        <td>Command SiX devices<br>Qolsys PowerG devices<br>ADT Blue devices<br>Keypads<br>Life safety devices<br>Sirens<br>Combo flood and temperature sensors</td></tr>
+  </table></div>
+</article>
+
+<article id="live-light" data-group="Hardware" data-title="Live Light yard sign">
+  <div class="crumb">Hardware</div>
+  <h1>ADT Live Light yard sign</h1>
+  <p class="lead">A smart, connected yard sign that helps first responders, neighbors and community members find a household in distress, which may shorten response time.</p>
+  <aside class="infobox"><div class="ph"><img src="dev/live-sign.jpg" alt="ADT Live Light yard sign" loading="lazy"></div><h4>Specs</h4><dl>
+    <dt>Power</dt><dd>3 × AA lithium, included (alkaline not recommended outdoors)</dd>
+    <dt>Operating temp</dt><dd>−4 to 122 °F (−20 to 50 °C)</dd>
+    <dt>Sign</dt><dd>10 × 10 × 1.75 in.</dd>
+    <dt>Stake</dt><dd>20.88 in.</dd>
+    <dt>Rating</dt><dd>IP65</dd>
+  </dl></aside>
+  <h2>Features</h2>
+  <ul>
+    <li><b>Smart alarm activation:</b> lights up automatically when an ADT alarm triggers.</li>
+    <li><b>Deterrence:</b> a visible, active sign signals a well-protected home.</li>
+    <li><b>ADT+ integration:</b> syncs with the system over DECT ULE; turn it on or off manually in the ADT+ app.</li>
+    <li><b>App alerts:</b> low-battery notifications in the ADT+ app.</li>
+    <li><b>Mounting:</b> stake it in grass or soil, or mount on a wall with the included hardware.</li>
+    <li><b>Weatherproof:</b> IP65 for rain, snow and extreme temperatures.</li>
+  </ul>
+  <h2>In the box</h2>
+  <ul><li>ADT Live Light</li><li>Stake</li><li>Mounting bracket</li><li>3 × AA lithium batteries</li><li>Quick start guide</li></ul><div class="figrow"><figure><img src="dev/live-glow.jpg" alt="Lit sign" loading="lazy"><figcaption>Lit sign</figcaption></figure><figure><img src="dev/live-back.jpg" alt="Battery compartment" loading="lazy"><figcaption>Battery compartment</figcaption></figure><figure><img src="dev/live-bracket.jpg" alt="Wall bracket" loading="lazy"><figcaption>Wall bracket</figcaption></figure><figure><img src="dev/live-stake.jpg" alt="Stake" loading="lazy"><figcaption>Stake</figcaption></figure></div>
+  <p>Set up the Live Light in the customer's ADT+ app (see <a href="#install-five-steps">install in five steps</a>).</p>
+</article>
+
+<!-- ============ INSTALLATION ============ -->
+<article id="install-five-steps" data-group="Installation" data-title="Install in five steps">
+  <div class="crumb">Installation</div>
+  <h1>ADT+ installation: five steps</h1>
+  <p class="lead">The whole technician job from base activation to the BOT confirmation number.</p>
+  <ol class="steps">
+    <li><b>Activate and mount.</b> Complete base activation, including sensor and Z-Wave learning/setup. Mount the equipment in its final location.</li>
+    <li><b>Customer apps.</b> Have the customer download and log into the ADT+ app and the Google Home app. In the customer's ADT+ app, set up the Yale Assure Lock 2 or Assure Lock 2 Touch, the ADT keypad or key fob, and the Live Light. Learn and activate Google devices in the Google Home app, mount them, and complete the Google account linkage steps.</li>
+    <li><b>System check and signals.</b> Run a system check to confirm all equipment is ready for testing. Arm the system and trigger alarm signals from all sensors, including base keypad panics.</li>
+    <li><b>Signal validation.</b> Run Signal Validation to confirm every signal was received.</li>
+    <li><b>Finish.</b> Start Finish Location Setup, including the BOT confirmation, and enter the confirmation number in the Tech App.</li>
+  </ol><div class="srow" data-pages="125"></div>
+  <h2>Where each step is documented</h2>
+  <div class="tbl"><table>
+    <tr><th>Step</th><th>Pages</th></tr>
+    <tr><td>1</td><td><a href="#tech-app-setup">Tech App login</a>, <a href="#connect-base">connecting the base</a>, <a href="#learn-sensors">learning sensors</a>, <a href="#zwave-devices">Z-Wave devices</a>, <a href="#touchscreen-setup">touchscreen setup</a></td></tr>
+    <tr><td>2</td><td><a href="#app-create-account">ADT+ account</a>, <a href="#google-camera-linking">Google linking</a></td></tr>
+    <tr><td>3</td><td><a href="#tech-app-tools">System check</a></td></tr>
+    <tr><td>4</td><td><a href="#signal-validation">Signal validation</a></td></tr>
+    <tr><td>5</td><td><a href="#finish-location-setup">Finish location setup</a>, <a href="#bot-checklist">BOT</a></td></tr>
+  </table></div>
+</article>
+
+<article id="tech-app-setup" data-group="Installation" data-title="Dealer Tech App: download and login">
+  <div class="crumb">Installation › Dealer Tech App</div>
+  <h1>Dealer Tech App: download and login</h1>
+  <p class="lead">Install the app, sign in through Okta, and set up Okta Verify the first time.</p>
+  <div class="toc"><b>On this page</b><ol><li><a href="#tech-app-setup" data-jump="dl">Download</a></li><li><a href="#tech-app-setup" data-jump="login">Login</a></li><li><a href="#tech-app-setup" data-jump="okta">Okta Verify</a></li></ol></div>
+  <h2 id="dl">Download</h2>
+  <div class="tbl"><table>
+    <tr><th>Platform</th><th>Link</th></tr>
+    <tr><td>iOS</td><td><a href="https://appdistribution.platform.adt.com/tech/ios">appdistribution.platform.adt.com/tech/ios</a></td></tr>
+    <tr><td>Android</td><td><a href="https://appdistribution.platform.adt.com/tech/android">appdistribution.platform.adt.com/tech/android</a></td></tr>
+  </table></div>
+  <div class="callout warn"><b class="t">iOS users</b><p>Set Chrome as the default browser and turn off any VPN or Private Relay under iCloud settings.</p></div>
+  <div class="srow" data-pages="22,23"></div><h2 id="login">Login and initial setup</h2>
+  <ol class="steps">
+    <li>Open <b>Dealer Tech</b> once installed.</li>
+    <li>Tap <b>Continue with Dealer Login</b>.</li>
+    <li>Enter your username and tap <b>Next</b>.</li>
+    <li>Enter your password and tap <b>Verify</b>.</li>
+    <li>On first login, set a new password and tap <b>Change Password</b>.</li>
+    <li>Tap <b>Setup</b> to install and set up Okta Verify (next section). Return here when done and tap <b>Setup Okta Verify</b>.</li>
+    <li>Enter the account <b>CS#</b> to access the account information.</li>
+  </ol>
+  <div class="srow" data-pages="24,25"></div><div class="callout"><b class="t">Note</b><p>A password reset is required only the very first time you log in to the ADT Tech App.</p></div>
+  <h2 id="okta">Okta Verify setup</h2>
+  <ol class="steps">
+    <li>Open the Play Store or App Store, search for <b>Okta Verify</b>, and install it.</li></ol><div class="srow" data-pages="26"></div><ol class="steps" style="counter-reset:s 1">
+    <li>Open Okta Verify. Tap <b>Get Started</b>, then <b>Next</b>, then <b>Add Account</b>, then <b>Organization</b>.</li></ol><div class="srow" data-pages="27"></div><ol class="steps" style="counter-reset:s 2">
+    <li>Tap <b>Skip</b>, then <b>No, sign in instead</b>.</li>
+    <li>Type <span class="mono">adt.okta.com</span> as the sign-in URL.</li>
+    <li>Enter your Tech App username and tap <b>Next</b>.</li></ol><div class="srow" data-pages="28"></div><ol class="steps" style="counter-reset:s 5">
+    <li>Enter your newly created password and tap <b>Verify</b>.</li>
+    <li>Tap <b>Skip</b>, then <b>Not Now</b>, then <b>Done</b>.</li>
+    <li>Return to the Tech App and complete the steps to access the account.</li>
+  </ol><div class="srow" data-pages="29"></div>
+</article>
+
+<article id="connect-base" data-group="Installation" data-title="Connecting the base unit">
+  <div class="crumb">Installation › Tech App system setup</div>
+  <h1>Connecting the base unit</h1>
+  <p class="lead">Activate the base, connect it to the customer's Wi-Fi, and let it update its firmware and register on cellular.</p>
+  <div class="callout req"><b class="t">Before you start the Tech App</b>
+    <ul>
+      <li>Enable Wi-Fi and Bluetooth on the pairing phone or tablet.</li>
+      <li>Apply power to the base unit.</li>
+      <li>Wait for the base to power up.</li>
+      <li>Wait for the top LED bar to flash <b>blue</b>. That means it is ready for Bluetooth connection.</li>
+    </ul>
+  </div>
+  <h2>Procedure</h2>
+  <ol class="steps">
+    <li>Log in to the Tech App and enter the account <b>CS#</b>. Tap <b>Submit</b>.</li>
+    <li>Verify the address and tap <b>Confirm</b>, then tap <b>Execute Job</b>.</li></ol><div class="srow" data-pages="30"></div><ol class="steps" style="counter-reset:s 2">
+    <li>Review the dashboard to validate the account information. The dashboard shows customer info and package information. Tap <b>Okay</b>.</li>
+    <li>Tap the top-left menu, choose <b>System Setup</b>, tap <b>Start</b>, then <b>Get Started</b>.</li></ol><div class="srow" data-pages="31"></div><ol class="steps" style="counter-reset:s 4">
+    <li>Tap <b>While using the app</b>, then scan the QR code on the bottom of the ADT Base. Tap <b>Continue</b>, then <b>Allow</b>.</li></ol><div class="srow" data-pages="32"></div><ol class="steps" style="counter-reset:s 5">
+    <li>Tap <b>While using the app</b> again if prompted. The base keypad lights up and shows a one-time activation code. Enter it in the app.</li>
+    <li>Tap <b>Continue</b> under the network list notification.</li></ol><div class="srow" data-pages="33"></div><ol class="steps" style="counter-reset:s 7">
+    <li>Wait for the Wi-Fi network list to load. Select the customer's Wi-Fi network and tap <b>Continue</b>.</li>
+    <li>Have the customer enter the Wi-Fi password and tap <b>Connect</b>.</li></ol><div class="srow" data-pages="34"></div><ol class="steps" style="counter-reset:s 9">
+    <li>Wait through “Base Activation in Progress”, “Base Activation Completed”, “Updating Firmware”, then “Firmware updated”.</li></ol><div class="srow" data-pages="35"></div><ol class="steps" style="counter-reset:s 10">
+    <li>The app runs “Connecting to Cell provider” and “Running Wi-Fi signal test”. Tap <b>Next</b>, then <b>Continue</b>.</li></ol><div class="srow" data-pages="36"></div><ol class="steps" style="counter-reset:s 11">
+    <li>Review the info under each tab if needed and tap <b>Save and Close</b>.</li>
+    <li>Return to the <b>Dashboard</b> and refresh the page. You should see <b>Base Activated</b> and <b>Cell Activated</b>.</li>
+  </ol><div class="srow" data-pages="37"></div>
+  <h2>Base LED indicators</h2>
+  <div class="tbl"><table>
+    <tr><th>Light bar</th><th>Meaning</th></tr>
+    <tr><td><b>Blue, flashing</b></td><td>Ready for Bluetooth connection</td></tr>
+    <tr><td><b>Purple</b></td><td>Firmware update in progress</td></tr>
+  </table></div>
+  <p>The slides below show the indicator states in the deck.</p><div class="srow" data-pages="38,39,40,41"></div>
+</article>
+
+<article id="learn-sensors" data-group="Installation" data-title="Learning sensors and devices">
+  <div class="crumb">Installation › Tech App adding devices</div>
+  <h1>Learning sensors and life safety devices</h1>
+  <p class="lead">Enroll DECT ULE devices with the Tech App's Device Learning.</p>
+  <h2>Door/window, motion, glass break and other ULE sensors</h2>
+  <ol class="steps">
+    <li>Tap the <b>Menu</b>, then <b>Device Learning</b>, then <b>Add</b>.</li>
+    <li>Under <b>ULE</b>, tap <b>Continue</b>. The base starts a timer and searches for devices.</li></ol><div class="srow" data-pages="42"></div><ol class="steps" style="counter-reset:s 2">
+    <li>Put the sensor into enrollment mode: pull the plastic battery tab to connect the battery. The device flashes blue LEDs.</li>
+    <li>Enter a device name.</li>
+    <li>Choose <b>Save and Continue</b> to stay in Device Learning and add more ULE devices, or <b>Save and Exit</b> to leave the learning page.</li>
+    <li>Use the toggle switches to turn options on or off per the customer's needs.</li>
+  </ol><div class="srow" data-pages="43"></div>
+  <div class="callout"><b class="t">Premium sensor options</b>
+    <ul>
+      <li><b>On contacts:</b> Door = Delay, Window = Instant.</li>
+      <li><b>Reed operation:</b> enable or disable the external contact (pigtail).</li>
+      <li><b>Shock sensing:</b> enable or disable the internal shock sensor, and set shock sensitivity.</li>
+      <li><b>Bypass button:</b> enable or disable the shunt button on the sensor (allows one open/close when pressed).</li>
+    </ul>
+  </div>
+  <h2>Life safety devices</h2>
+  <p>Follow the same Menu → Device Learning → Add → ULE → Continue path. The difference is how the device enters enrollment mode:</p><div class="srow" data-pages="44"></div>
+  <ol class="steps">
+    <li>Open the battery door and insert the supplied batteries. <b>Do not put the back cover on during enrollment.</b></li>
+    <li>The device flashes blue LEDs. Enter a device name.</li>
+    <li>You are prompted to stay in Device Learning mode and add other ULE devices, or to exit.</li>
+  </ol><div class="srow" data-pages="45"></div>
+</article>
+
+<article id="zwave-devices" data-group="Installation" data-title="Z-Wave devices and compatibility">
+  <div class="crumb">Installation › Tech App adding devices</div>
+  <h1>Z-Wave devices and compatibility</h1>
+  <p class="lead">How to enroll a Z-Wave door lock, and which Z-Wave products are supported.</p>
+  <h2>Learning a Z-Wave door lock</h2>
+  <ol class="steps">
+    <li>Tap the <b>Menu</b>, then <b>Device Learning</b>, then <b>Add</b>.</li>
+    <li>Under <b>Z-Wave</b>, tap <b>Continue</b>. Under <b>General Inclusion</b>, tap <b>Continue</b>.</li></ol><div class="srow" data-pages="46"></div><ol class="steps" style="counter-reset:s 2">
+    <li>The app shows “Z-Wave Learn mode”. Put the door lock in enrollment mode.</li>
+    <li>Scan the QR code, then enter the DSK number and tap <b>Continue</b>. The DSK is underlined on the Z-Wave card: use the first 5 digits from the left.</li>
+    <li>Update the device name and tap <b>Save and Exit</b>.</li>
+  </ol><div class="srow" data-pages="47"></div>
+  <h2>Compatible Z-Wave devices</h2>
+  <h3>Lighting</h3>
+  <div class="tbl"><table>
+    <tr><th>Device (model numbers)</th><th>Compatible</th></tr>
+    <tr><td>JascoPro Series Z-Wave Smart LED Bulb (76609)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco Plug-In Smart Dimmer, dual outlets (45702/28170)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco Plug-In Appliance Module, dual outlets (45703/28172)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco Plug-In Smart Dimmer, single outlet (28166)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco Plug-In Appliance Module, single outlet (28168)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco Plug-In On/Off Outdoor Appliance Module (45604/14311/14325/14298)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco In-Wall On/Off Light Switch (45709/14318/46562) **</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco In-Wall Auxiliary Light Switch (45710/46560) **</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco In-Wall Dimmer Light Switch, with neutral (45712/14321/46564) **</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco In-Wall Dimmer Light Switch, no neutral (45715/14326/56590) **</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco In-Wall Dimmer Toggle Switch, no neutral (45716/45717) **</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco In-Wall On/Off Toggle Light Switch, with neutral (45740/45760/14319/46563/14293) **</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco In-Wall Auxiliary Toggle Switch (45741/45761/46561/12732) **</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco In-Wall Dimmer Toggle Switch, with neutral (45742/45762/14322/46565/14296) **</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Jasco Large-Load Switch + Energy (45734/14285) **</td><td><span class="pill yes">Yes</span></td></tr>
+  </table></div>
+  <h3>Door locks</h3>
+  <div class="tbl"><table>
+    <tr><th>Device (model numbers)</th><th>Compatible</th></tr>
+    <tr><td>Kwikset Smart Code Deadbolt (888, 910, 914, 916, 620)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Yale Door Lock (D210ZW/D220ZW, YRD110, YRD120, YRD226, YRD216, YRD136, YRD156, YRD622, YRD652)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Schlage (BE468/BE469)</td><td><span class="pill yes">Yes</span></td></tr>
+  </table></div>
+  <h3>Other devices</h3>
+  <div class="tbl"><table>
+    <tr><th>Device (model numbers)</th><th>Compatible</th></tr>
+    <tr><td>Linear Garage Door Remote Controller (GD00Z-6/GD00Z-8)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>LiftMaster MyQ Garage Bundle (821LM)</td><td><span class="pill no">No</span></td></tr>
+    <tr><td>Alarm.com Smart Thermostat, ADT branded (ADC-T2000)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>RCS Thermostat (TBZ48)</td><td><span class="pill yes">Yes</span></td></tr>
+    <tr><td>Honeywell Z-Wave Thermostat (T6)</td><td><span class="pill yes">Yes</span></td></tr>
+  </table></div>
+  <div class="callout req"><b class="t">**</b><p>A licensed electrician is required to install these in-wall devices.</p></div>
+</article>
+
+<article id="touchscreen-setup" data-group="Installation" data-title="Touchscreen setup and login">
+  <div class="crumb">Installation</div>
+  <h1>Touchscreen setup and login</h1>
+  <p class="lead">The touchscreen is not enrolled through the Tech App or ADT+. It signs in like a mobile device and joins the customer's Wi-Fi.</p>
+  <div class="callout req"><b class="t">Prerequisite</b><p>The customer must have the ADT+ app set up before you set up the touchscreen.</p></div>
+  <ol class="steps">
+    <li>Power up using the included plug with flying leads and transformer. Red goes to +, black to −.</li></ol><div class="srow" data-pages="50"></div><ol class="steps" style="counter-reset:s 1">
+    <li>Connect to the customer's available Wi-Fi.</li>
+    <li>Enter the Wi-Fi credentials. The touchscreen saves them.</li></ol><div class="srow" data-pages="51"></div><ol class="steps" style="counter-reset:s 3">
+    <li>Name the touchscreen.</li>
+    <li>Set the time zone.</li>
+    <li>Have the customer scan the QR code with their phone camera app, then confirm that the one-time code on their device matches the one on the screen.</li>
+    <li>Log in to the ADT+ account.</li>
+  </ol><div class="srow" data-pages="52"></div>
+  <p>For maximum power wire lengths by gauge, see <a href="#touchscreen">Touchscreen</a>.</p>
+</article>
+
+<article id="tech-app-tools" data-group="Installation" data-title="Tech App dashboard, system check, walk tests">
+  <div class="crumb">Installation › Tech App overview</div>
+  <h1>Tech App dashboard, system check and walk tests</h1>
+  <p class="lead">The tools you use between activating the system and validating signals.</p>
+  <h2>Dashboard</h2>
+  <p>The dashboard gives one view of the account. Its areas are:</p>
+  <ul>
+    <li>Trouble details</li>
+    <li>Cell status and details</li>
+    <li>Base status and settings</li>
+    <li>Equipment status, details and settings</li>
+    <li>History (all)</li>
+    <li>Package info</li>
+  </ul><div class="srow" data-pages="53"></div>
+  <h2>System check (hamburger menu)</h2>
+  <p>Checks the system's connection status. A check mark under each section means it passed; tap <b>&gt;</b> for details. Tap <b>Done</b> to close the window, or <b>Reset</b> to re-run the check.</p><div class="srow" data-pages="54"></div>
+  <h2>Walk tests (hamburger menu)</h2>
+  <ul>
+    <li><b>Motions:</b> choose the motion sensor to test, walk the area, then end or cancel the test. You can view test history and start a new test.</li></ul><div class="srow" data-pages="55"></div><ul>
+    <li><b>Sirens:</b> enable the siren, tap <b>Continue</b>, then tap <b>Initiate Test</b>. Tap <b>X</b> to exit when done.</li></ul><div class="srow" data-pages="56"></div><ul>
+    <li><b>Life safety devices:</b> choose a device to view testing instructions. This does <u>not</u> start a test. It tells you how to test on the hardware itself.</li>
+  </ul><div class="srow" data-pages="57"></div>
+</article>
+
+<article id="signal-validation" data-group="Installation" data-title="Signal validation">
+  <div class="crumb">Installation › Tech App overview</div>
+  <h1>Signal validation</h1>
+  <p class="lead">Confirms the Tech App received signals from every zone and the base. Live signals are sent manually and confirmed in the Tech App before the BOT will confirm.</p>
+  <div class="callout req"><b class="t">When to run it</b>
+    <ul>
+      <li>Only after all devices are mounted in their final locations. Signal strength varies by location, so earlier validation is inaccurate.</li>
+      <li>Skipping this leads to false alarms, lost device connections and, in the worst case, missed alarm events.</li>
+      <li>Wait until the exit delay is over and the system is armed before opening the first sensor.</li>
+    </ul>
+  </div>
+  <h2>How to run it</h2>
+  <ol class="steps">
+    <li>Arm the system in the Tech App using the Tech Access Code. Arm in <b>Away</b> mode and avoid movement in front of motion sensors.</li>
+    <li>Turn the siren toggle <b>off</b> to disable all intrusion devices such as door/window sensors and motions. To disarm later, use the tech code shown on the screen.</li></ol><div class="srow" data-pages="59"></div><ol class="steps" style="counter-reset:s 2">
+    <li>Choose <b>Signal Validation</b>.</li>
+    <li>Trigger an alarm from every sensor and life safety device, including panel keypad panics.</li></ol><div class="srow" data-pages="60"></div><ol class="steps" style="counter-reset:s 4">
+    <li>Turn the siren back <b>on</b> and tap <b>Start Validation</b>.</li>
+    <li>Look for <b>Signal Confirmed</b> to the right of each zone. Use <b>Run Again</b> to check that every signal was received.</li>
+  </ol><div class="srow" data-pages="61"></div>
+  <div class="callout ok"><b class="t">No validation needed</b><p>The siren, keypad and touchscreen do not require validation.</p></div>
+  <div class="callout warn"><b class="t">Testing reminders</b>
+    <ul>
+      <li>Trigger all signals before starting validation.</li>
+      <li>Wait 5 to 10 seconds between tripping different sensors. Rapid requests cause lag in the app.</li>
+      <li>Premium sensors need a signal for each zone: sensor, panic, shock and external.</li>
+      <li>Find zone numbers by tapping the dropdown caret next to each device.</li>
+      <li>Smoke/heat/CO, smoke/heat and CO detectors can all be tested with the button on the device.</li>
+      <li>If the system is disarmed, you can only verify panics and life safety devices.</li>
+    </ul>
+  </div>
+</article>
+
+<article id="finish-location-setup" data-group="Installation" data-title="Finish or incomplete location setup">
+  <div class="crumb">Installation › Tech App overview</div>
+  <h1>Finish or incomplete location setup</h1>
+  <p class="lead">Close the job in the Tech App, with the BOT confirmation number, or flag it for a second visit.</p>
+  <h2>Finish location setup</h2>
+  <div class="callout req"><b class="t">Before you start</b><p>Complete system activation, sensor learning, signal validation and the customer's ADT+ app setup. You will run the confirmation BOT during this step.</p></div>
+  <ol class="steps">
+    <li>Tap <b>Start</b>, then <b>Continue</b>, then <b>Finish Location Setup</b>.</li>
+    <li>Tap <b>Launch BOT Site</b> and complete the BOT confirmation steps (see <a href="#bot-checklist">Confirmation BOT</a>).</li>
+    <li>Copy the confirmation number from the BOT, enter it in the Tech App and tap <b>Submit</b>.</li>
+    <li>Add comments and tap <b>Close Job</b>.</li>
+  </ol><div class="srow" data-pages="62"></div>
+  <h2>Incomplete location setup</h2>
+  <p>If you cannot finish the install the same day and need a second visit, you must start <b>Incomplete Location Setup</b> and add comments. Tap <b>Start</b>, then <b>Continue</b>, then <b>Finish Location Setup</b>.</p><div class="srow" data-pages="63"></div>
+  <h2>Service workflow and technician code</h2>
+  <p>On a service job, or when a customer calls ADT, the technician code lets ADT verify identity and gives the agent data from the customer's ADT products and services.</p>
+  <ol class="steps">
+    <li>The customer opens the ADT+ app and goes to <b>Technician Code</b> in the top-right menu.</li>
+    <li>Tapping Continue generates a code, which they share with you.</li>
+    <li>In the Tech App, choose <b>Execute Job</b> on the assignment.</li>
+    <li>Enter the technician code from the customer's ADT+ app.</li>
+  </ol><div class="srow" data-pages="64"></div>
+</article>
+
+<!-- ============ ADT+ APP ============ -->
+<article id="app-create-account" data-group="ADT+ app (customer)" data-title="Creating an ADT+ account">
+  <div class="crumb">ADT+ app</div>
+  <h1>Creating an ADT+ account</h1>
+  <p class="lead">What the customer does on first launch. Walk them through it.</p>
+  <ul>
+    <li>Have the customer check the welcome email and follow the steps.</li>
+    <li>Make sure they have the latest version from the Google Play Store or Apple App Store.</li>
+  </ul><div class="srow" data-pages="66,67"></div>
+  <ol class="steps">
+    <li>Launch the ADT+ app. New users select <b>Create Account</b>. Existing users log in with current credentials.</li></ol><div class="srow" data-pages="68"></div><ol class="steps" style="counter-reset:s 1">
+    <li>Enter the email that is on the ADT+ order.</li>
+    <li>Create a password. The customer receives an email to confirm the ADT+ invitation: open it and tap <b>Confirm email</b>.</li>
+    <li>Log in with the email and new password.</li></ol><div class="srow" data-pages="69"></div><ol class="steps" style="counter-reset:s 4">
+    <li>Choose <b>SMS</b> as the validation option, enter a phone number, then enter the code from the text message.</li></ol><div class="srow" data-pages="70"></div><ol class="steps" style="counter-reset:s 5">
+    <li>Confirm the account details (edit if needed), tap <b>Save</b>, then <b>Next</b>. The customer can opt to use device biometrics for login.</li></ol><div class="srow" data-pages="71"></div><ol class="steps" style="counter-reset:s 6">
+    <li>Location permission: select <b>While using the app</b>, tap Next, then <b>Allow all the time</b> and tap the back arrow. Tap Next.</li>
+    <li>Enter a <b>verbal password</b>.</li></ol><div class="srow" data-pages="72"></div><ol class="steps" style="counter-reset:s 8">
+    <li>Confirm the account's primary number and tap Next.</li>
+    <li>Fill out all emergency contact information and tap Next.</li>
+    <li>Create the <b>master code</b> and tap <b>Set Security Code</b>.</li>
+    <li>Review and accept the Terms of Use.</li></ol><div class="srow" data-pages="73"></div><ol class="steps" style="counter-reset:s 12">
+    <li>Allow notifications, then choose <b>Set Up</b> or <b>Not Now</b> at the last prompt.</li>
+  </ol><div class="srow" data-pages="74"></div>
+</article>
+
+<article id="app-home-menu" data-group="ADT+ app (customer)" data-title="Home page and menu">
+  <div class="crumb">ADT+ app</div>
+  <h1>Home page and menu</h1>
+  <p class="lead">What the customer sees after login, and where everything else lives.</p>
+  <h2>Home page</h2>
+  <ul>
+    <li>System status. Tapping the status button opens the arming options.</li>
+    <li>Cameras, if applicable.</li>
+    <li>View Saved Media link (opens saved clips).</li>
+    <li>The last few account activity items, and a View All History link (opens the activity history).</li>
+    <li>Z-Wave devices, if applicable. Door locks can be accessed and controlled under Locks.</li>
+  </ul><div class="srow" data-pages="75"></div>
+  <h2>Three-dot menu (top right)</h2>
+  <div class="tbl"><table>
+    <tr><td>System Location(s)</td><td>Devices (for device settings)</td><td>Alerts</td></tr>
+    <tr><td>Rules</td><td>Google Integration</td><td>Settings</td></tr>
+    <tr><td>My Profile</td><td>Billing</td><td>ADT Support Center</td></tr>
+    <tr><td>Technician Code</td><td>Communication &amp; Sharing</td><td>Log out</td></tr>
+  </table></div><div class="srow" data-pages="76"></div>
+  <h2>User management</h2>
+  <p>Tapping <b>People</b> takes the customer to the user home tab.</p><div class="srow" data-pages="77"></div>
+  <h2>Web portal</h2>
+  <p>Customers can also use the system at <span class="mono">plus.adt.com</span>. It matches the app, except <b>camera view is not currently available</b> on the web.</p><div class="srow" data-pages="113"></div>
+</article>
+
+<article id="app-devices" data-group="ADT+ app (customer)" data-title="Managing devices">
+  <div class="crumb">ADT+ app</div>
+  <h1>Managing devices in the ADT+ app</h1>
+  <p class="lead">The Devices tab lets the customer manage devices, change device settings and add devices.</p>
+  <p>Tap any device to view or edit its settings; settings vary by device type. To add a device, tap the <b>+</b> at the top right of the Devices screen.</p><div class="srow" data-pages="78"></div>
+  <h2>ADT Base</h2>
+  <p>Found under Security Devices.</p>
+  <ul>
+    <li><b>Device status:</b> cellular connection, Wi-Fi connection, base backup battery level.</li>
+    <li><b>Device settings:</b> rename the base; view cellular and Wi-Fi info; audio options; brightness; advanced settings; device information; base test screen.</li></ul><div class="srow" data-pages="83"></div><ul>
+    <li><b>Cellular and Wi-Fi:</b> shows the cellular network and stats and the Wi-Fi network and status. <b>Edit Wi-Fi Network</b> lets the customer join a different network.</li></ul><div class="srow" data-pages="84"></div><ul>
+    <li><b>Audio:</b> enable or disable chime and keypress tone; adjust base volume; Save.</li>
+    <li><b>Brightness:</b> button brightness and LED bar brightness; Save.</li></ul><div class="srow" data-pages="85"></div><ul>
+    <li><b>Communication Test:</b> run it from the base's test screen.</li>
+  </ul><div class="srow" data-pages="87"></div>
+  <h3>Advanced settings (Z-Wave)</h3>
+  <div class="tbl"><table>
+    <tr><th>Option</th><th>Purpose</th></tr>
+    <tr><td>General Exclusion</td><td>Remove Z-Wave devices</td></tr>
+    <tr><td>General Inclusion</td><td>Add Z-Wave devices</td></tr>
+    <tr><td>Learn Mode</td><td>Pair another controller</td></tr>
+    <tr><td>Reset Controller</td><td>Reset the controller</td></tr>
+    <tr><td>SmartStart Provision</td><td>Pre-register a device</td></tr>
+    <tr><td>Network Update Request</td><td>Update the network</td></tr>
+    <tr><td>Pin Add Mode</td><td>Wait for a DSK code</td></tr>
+  </table></div><div class="srow" data-pages="86"></div>
+  <h2>Door/window sensors</h2>
+  <p><b>Standard</b> sensor: view connection (signal strength) and battery level; rename; change placement; view and edit alarm type and entry delay; enable or disable the door chime on that device; remove device.</p><div class="srow" data-pages="88"></div>
+  <p><b>Premium</b> sensor: everything above, plus <b>Advanced Settings</b>:</p>
+  <ul>
+    <li><b>Bypass button:</b> when enabled, pressing it lets you open the contact while armed. The shunt cancels once the contact closes. <em>Default off.</em></li>
+    <li><b>Shock detection:</b> detects shocks to the door or window and triggers alarm events. <em>Default off.</em></li>
+    <li><b>Shock sensitivity:</b> lower it if the sensor causes false alarms.</li>
+  </ul><div class="srow" data-pages="89,90"></div>
+  <h2>Water and temperature sensor</h2>
+  <p>View connection and battery level, view the current temperature, manage device audio settings, courtesy call, remove device.</p><div class="srow" data-pages="91"></div>
+  <h2>Z-Wave door lock</h2>
+  <p>View status (connection and battery level) and settings: name, entry code, set mode, programming code, lock configuration, advanced settings.</p><div class="srow" data-pages="82"></div>
+  <h2>Cameras</h2>
+  <ul>
+    <li><b>Settings:</b> turn the camera on or off (while off, the customer gets no notifications), notifications, device permissions.</li></ul><div class="srow" data-pages="79"></div><ul>
+    <li><b>Notifications:</b> enable or disable all notifications for the camera and pick which Google Nest events to be notified about. Some notifications won't arrive if event recording isn't turned on in the Google Home app.</li></ul><div class="srow" data-pages="80"></div><ul>
+    <li><b>Device permissions:</b> give ADT access to the customer's Nest devices for live video and event notifications, including home information, access and control, events, and monitoring (used during alarm verification).</li>
+  </ul><div class="srow" data-pages="81"></div>
+</article>
+
+<article id="app-alerts-rules" data-group="ADT+ app (customer)" data-title="Alerts and rules">
+  <div class="crumb">ADT+ app</div>
+  <h1>Alerts and rules</h1>
+  <h2>Alerts</h2>
+  <p>The customer manages alert settings under <b>Alerts</b>:</p>
+  <ul><li>All Alarms</li><li>Arm/Disarm Event</li><li>All Trouble</li><li>Home Away</li><li>Firmware Update Available</li></ul><div class="srow" data-pages="92"></div>
+  <h2>Rules</h2>
+  <p><b>Rules</b> opens the Rules home page, which lists existing rules. Tap <b>+</b> to create one. The deck's example: turn on the family room light when the side door opens.</p><div class="srow" data-pages="93,94"></div>
+</article>
+
+<article id="app-settings" data-group="ADT+ app (customer)" data-title="Settings and technician code">
+  <div class="crumb">ADT+ app</div>
+  <h1>Settings and technician code</h1>
+  <h2>Settings</h2>
+  <div class="tbl"><table>
+    <tr><th>Section</th><th>What it covers</th></tr>
+    <tr><td>Location</td><td>Current address</td></tr>
+    <tr><td>Home Away</td><td>Uses the location of registered phones to show who is home and away</td></tr>
+    <tr><td>Monitoring</td><td>Emergency contacts, dispatch info, monitoring test mode</td></tr>
+    <tr><td>Security</td><td>Trouble sounds and delays</td></tr>
+    <tr><td>3rd Party Integration</td><td>Google and Alexa</td></tr>
+    <tr><td>App Settings</td><td>Push notifications, chime sound, exit and entry sounds</td></tr>
+  </table></div><div class="srow" data-pages="111"></div>
+  <h2>Technician code</h2>
+  <p>When the customer calls ADT, or a tech performs a service job, the technician code verifies identity and lets support see data from the customer's ADT products and services. The process is described in <a href="#finish-location-setup">finish location setup</a>.</p><div class="srow" data-pages="112"></div>
+</article>
+
+<!-- ============ GOOGLE ============ -->
+<article id="google-camera-linking" data-group="Google integration" data-title="Linking a Google account">
+  <div class="crumb">ADT+ and Google</div>
+  <h1>Linking a Google account (Nest Aware)</h1>
+  <p class="lead">Account linkage for Nest Aware and Nest Aware Plus subscriptions. Part is done in the ADT+ app, part in the Google Home app (GHA).</p>
+  <div class="callout warn"><b class="t">Use the same Google account everywhere</b><p>Use the same Google account email in ADT+ that the customer uses in the Google Home app. If a list of several Gmail accounts appears, pick the one used in GHA.</p></div>
+  <h2>In the ADT+ app</h2>
+  <ol class="steps">
+    <li>Select <b>Google Integration</b>, then <b>Account Linking</b>.</li>
+    <li>Enter the Google account email, tap Next, enter the password, tap Next.</li></ol><div class="srow" data-pages="96"></div><ol class="steps" style="counter-reset:s 2">
+    <li>Select the correct home and tap Next.</li>
+    <li>Toggle permissions on or off as needed:
+      <ul>
+        <li><b>Home:</b> lets ADT view information about the home.</li>
+        <li><b>Access and Control:</b> lets the user turn cameras on and off in ADT+, choose which cameras show live video, and talk back through the camera microphone.</li>
+        <li><b>Events:</b> lets the user receive event notifications and play clips in ADT+. Enable the cameras you wish to use if several exist.</li>
+      </ul></li></ol><div class="srow" data-pages="97"></div><ol class="steps" style="counter-reset:s 4">
+    <li>Choose the same account as used in GHA, then <b>Continue</b> to allow ADT+ to access the Google account.</li>
+    <li>A “Google Account successfully linked” message appears at the bottom of the screen.</li>
+  </ol><div class="srow" data-pages="98"></div>
+  <div class="callout"><b class="t">Unlinking</b><p><b>Link Account</b> turns into <b>Unlink Account</b>. If the customer unlinks Google from ADT+, the whole process starts over.</p></div>
+  <h2>In the Google Home app</h2>
+  <ol class="steps">
+    <li>Tap <b>Settings</b>, then <b>Subscriptions</b>, then <b>Google Home Premium</b>.</li>
+    <li>Tap <b>Apply</b>, then <b>Set up Nest Aware</b>.</li></ol><div class="srow" data-pages="99"></div><ol class="steps" style="counter-reset:s 2">
+    <li>Tap <b>Not Now</b>, then <b>Choose Cameras</b>.</li>
+    <li>Toggle the Cameras button on and tap Next.</li>
+    <li>Tap <b>Not Now</b> (or as the customer needs), then <b>Done</b>.</li>
+  </ol><div class="srow" data-pages="100"></div>
+  <div class="callout ok"><b class="t">Done when</b><p>The Nest Aware page shows “Subscription Managed by ADT”.</p></div><div class="srow" data-pages="101"></div>
+</article>
+
+<article id="google-camera-views" data-group="Google integration" data-title="Google camera view">
+  <div class="crumb">ADT+ and Google</div>
+  <h1>Viewing Google cameras in ADT+</h1>
+  <div class="callout warn"><b class="t">Limits</b><p>Cameras stay unavailable until the customer signs in to Google, and only cameras already installed in the Google Home app can be viewed.</p></div>
+  <h2>In the ADT+ app</h2>
+  <ol class="steps">
+    <li>Tap <b>Google Integration</b>, then <b>Google Sign In</b>. Or, under Cameras, tap <b>Sign in to Google</b>.</li></ol><div class="srow" data-pages="102"></div><ol class="steps" style="counter-reset:s 1">
+    <li>On the pop-up, tap <b>Continue</b>.</li>
+    <li>Select the same account used to link ADT+ earlier, then tap <b>Continue</b>.</li>
+    <li>All cameras are now available in ADT+. To remove access, use <b>Google Sign Out</b>.</li>
+  </ol><div class="srow" data-pages="103"></div>
+  <h2>On the ADT+ touchscreen</h2>
+  <p>Do this on the touchscreen and the customer's primary phone.</p>
+  <ol class="steps">
+    <li>Tap <b>Cameras</b>. A QR code appears.</li>
+    <li>The customer scans the QR code with their phone.</li></ol><div class="srow" data-pages="104"></div><ol class="steps" style="counter-reset:s 2">
+    <li>Enter the code shown on the touchscreen and tap Continue.</li>
+    <li>Enter the Google Home Gmail address, then password, and tap Next.</li>
+    <li>Tap the correct Google account the customer uses for cameras and linked with ADT+, then tap Continue.</li>
+  </ol><div class="srow" data-pages="105"></div>
+  <ul>
+    <li>All Google cameras appear under the Cameras tab. Only one camera shows as live in the thumbnail or list view.</li></ul><div class="srow" data-pages="106"></div><ul>
+    <li>Choose any camera for full-screen live video with sound.</li></ul><div class="srow" data-pages="107"></div><ul>
+    <li>Sign out from the touchscreen menu, in the Google Integration tab.</li>
+  </ul><div class="srow" data-pages="108"></div>
+</article>
+
+<article id="google-smart-home" data-group="Google integration" data-title="Smart Home and voice control">
+  <div class="crumb">ADT+ and Google</div>
+  <h1>ADT Smart Home and Google voice control</h1>
+  <p class="lead">Control the ADT+ security panel, locks, smart plugs and lights with Google Assistant on Nest Mini and Nest Hub, and see Google cameras, doorbells and thermostats in the ADT+ app.</p>
+  <p>Examples: “Hey Google”, set ADT to Arm Stay, lock the front door, turn on the lights. Nest displays show the same controls.</p><div class="srow" data-pages="95"></div>
+  <h2>Link ADT Smart Home in the Google Home app</h2>
+  <ol class="steps">
+    <li>In GHA tap <b>Settings</b>, then under Services tap <b>Works with Google</b>.</li>
+    <li>Search for <b>ADT Smart Home</b> and select it under “Add new”.</li>
+    <li>The customer logs in with their ADT+ app email and password. <b>Change the server to ADT+</b> and tap Login.</li>
+    <li>Check the Data Device Sharing Policy box and tap Next.</li>
+    <li>Choose Yes or No for security features. <b>Yes:</b> Google can access the security features. <b>No:</b> Google can access standard features only.</li></ol><div class="srow" data-pages="109"></div><ol class="steps" style="counter-reset:s 5">
+    <li>Select the ADT+ devices to attach and tap Next.</li>
+    <li>Choose a home and tap Next. Assign each device a room from the list or a custom room.</li>
+    <li>Verify the link: in GHA go to Settings, then <b>Works with Google</b>, and confirm ADT Smart Home is under <b>Linked services</b>.</li>
+  </ol><div class="srow" data-pages="110"></div>
+</article>
+
+<!-- ============ BOT ============ -->
+<article id="bot-checklist" data-group="Confirmation BOT" data-title="BOT: pre-confirmation checklist">
+  <div class="crumb">Confirmation BOT</div>
+  <h1>Confirmation BOT: pre-checklist</h1>
+  <p class="lead">The New Install ADT+ Provisioning BOT, also called DCCC (Dealer Critical Confirmation Check). Finish this checklist before you start a request, or the BOT may fail.</p>
+  <ul class="check">
+    <li>Complete the install: base activation, sensor programming, video and Z-Wave device learning.</li>
+    <li>Complete the Google integration steps in the ADT+ app and Google app, if using Google cameras.</li>
+    <li>Complete the System Check in the ADT Tech App.</li>
+    <li>Send all sensor signals, including base keypad panics: zones <b>995</b>, <b>999</b> and <b>996 (Medical)</b>.</li>
+    <li>Complete Signal Validation in the ADT Tech App.</li>
+    <li>Start <b>Finish Location Setup</b> in the ADT Tech App.</li>
+  </ul><div class="srow" data-pages="115"></div>
+  <div class="callout"><b class="t">Browser</b><p>Use Google Chrome on a mobile device or laptop to open the DCCC Automation page.</p></div>
+</article>
+
+<article id="bot-submit" data-group="Confirmation BOT" data-title="BOT: submitting a request">
+  <div class="crumb">Confirmation BOT</div>
+  <h1>Submitting a BOT request</h1>
+  <ol class="steps">
+    <li>Open the DCCC page and click <b>Create New Request</b>.</li></ol><div class="srow" data-pages="116"></div><ol class="steps" style="counter-reset:s 1">
+    <li>Click <b>Enter Information</b> and fill in: tech name (auto-filled), dealer number (auto-filled), CS# (auto-filled), and equipment type (<b>ADT Smarthome Security V5</b>). Click <b>Submit</b>.</li></ol><div class="srow" data-pages="117"></div><ol class="steps" style="counter-reset:s 2">
+    <li>Validate the information on screen. Click <b>Confirm</b> if correct or <b>Edit Information</b> to fix it.</li>
+    <li><b>Familiarization period.</b> If the customer rejects it, the system goes live (monitored). If the customer accepts, the system goes live on a 7-day test.</li></ol><div class="srow" data-pages="118"></div><ol class="steps" style="counter-reset:s 4">
+    <li><b>Google devices.</b> Select <b>Yes</b> if any Google devices were installed or activated, <b>No</b> if none.</li>
+    <li>Review the information you entered. Click <b>Confirm</b>, or edit any section.</li></ol><div class="srow" data-pages="119"></div><ol class="steps" style="counter-reset:s 6">
+    <li>Confirm customer information. Select <b>Confirm</b> if the name and address are right, <b>Incorrect</b> if not.</li></ol><div class="srow" data-pages="120"></div><ol class="steps" style="counter-reset:s 7">
+    <li>The request is submitted and you receive a request ID. Press <b>Skip</b> to decline text alerts, or enter your cell number for updates, then click <b>&gt;</b>.</li>
+  </ol><div class="srow" data-pages="121"></div>
+</article>
+
+<article id="bot-status" data-group="Confirmation BOT" data-title="BOT: status and resubmitting">
+  <div class="crumb">Confirmation BOT</div>
+  <h1>Checking status and resubmitting</h1>
+  <h2>Checking status</h2>
+  <ul>
+    <li>In your first session, click <b>Check Status</b> for updates.</li>
+    <li>If the session closed, restart DCCC, click <b>Check Status of Existing Request</b> and enter the request ID.</li>
+    <li>With text alerts on: if the result is <b>unsuccessful</b>, go to the main chat and click Check Status. If <b>successful</b>, a confirmation number is provided. Enter that number in the Tech App (see <a href="#finish-location-setup">finish location setup</a>).</li>
+  </ul><div class="srow" data-pages="122"></div>
+  <h2>Resubmitting a failed request</h2>
+  <ol class="steps">
+    <li>Read the details under the <b>Validation Message</b> section of the failed notice.</li>
+    <li>Fix the issue it names.</li>
+    <li>Click <b>Resubmit Request</b>.</li>
+    <li>Enter your mobile number and press <b>&gt;</b> if you want text alerts.</li>
+  </ol><div class="srow" data-pages="123"></div>
+  <div class="callout warn"><b class="t">New ID every time</b><p>Every resubmission generates a new request ID. Write it down.</p></div>
+</article>
+
+<!-- ============ RESOURCES ============ -->
+<article id="resources" data-group="Resources" data-title="Resources and feedback">
+  <div class="crumb">Resources</div>
+  <h1>Resources and feedback</h1>
+  <h2>Links</h2>
+  <div class="tbl"><table>
+    <tr><td>Tech App (iOS)</td><td><a href="https://appdistribution.platform.adt.com/tech/ios">appdistribution.platform.adt.com/tech/ios</a></td></tr>
+    <tr><td>Tech App (Android)</td><td><a href="https://appdistribution.platform.adt.com/tech/android">appdistribution.platform.adt.com/tech/android</a></td></tr>
+    <tr><td>Okta sign-in</td><td><span class="mono">adt.okta.com</span></td></tr>
+    <tr><td>Customer web portal</td><td><span class="mono">plus.adt.com</span></td></tr>
+    <tr><td>Training feedback survey</td><td><a href="https://www.surveymonkey.com/r/K6KQB7V">surveymonkey.com/r/K6KQB7V</a></td></tr>
+  </table></div>
+  <h2>Part numbers and tools</h2>
+  <ul>
+    <li>Door/window sensor spacer: <span class="mono">DWSHIM-SR</span></li>
+    <li>Glass break tester (required): <span class="mono">FG-701</span></li>
+  </ul>
+  <h2>Q&amp;A</h2>
+  <p>Module 06 of the training points technicians to the ADT Authorized Dealer Technical SharePoint for further resources.</p>
+</article>
+
+</div>
+</main>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Slide viewer">
+  <img id="lbImg" alt="">
+  <div class="bar"><button id="lbPrev">&larr; Prev</button><span id="lbCap"></span><button id="lbNext">Next &rarr;</button><button id="lbClose">Close</button></div>
+</div>
+
+<script>
+(function(){
+  var arts=[].slice.call(document.querySelectorAll('article'));
+  var nav=document.getElementById('nav'), results=document.getElementById('results'), q=document.getElementById('q');
+  var byId={}; arts.forEach(function(a){byId[a.id]=a});
+
+  /* sidebar */
+  var group=null, html='';
+  arts.forEach(function(a){
+    var g=a.dataset.group;
+    if(g!==group){html+='<h2>'+g+'</h2>';group=g}
+    html+='<a href="#'+a.id+'" data-id="'+a.id+'">'+a.dataset.title+'</a>';
+  });
+  nav.innerHTML=html;
+
+  /* slide galleries */
+  function expand(spec){
+    var out=[];
+    spec.split(',').forEach(function(part){
+      var r=part.split('-').map(Number);
+      if(r.length===2){for(var i=r[0];i<=r[1];i++)out.push(i)}else out.push(r[0]);
+    });
+    return out;
+  }
+  function pad(n){return ('00'+n).slice(-3)}
+  function btns(pages){return pages.map(function(p){return '<button type="button" data-p="'+p+'" aria-label="Open slide '+p+'"><img loading="lazy" src="img/p-'+pad(p)+'.jpg" alt="Slide '+p+'"><span>Slide '+p+'</span></button>'}).join('')}
+  document.querySelectorAll('details.slides').forEach(function(d){
+    var pages=expand(d.dataset.pages);
+    d.innerHTML='<summary>Original slide'+(pages.length>1?'s ('+pages.length+')':'')+'</summary><div class="gal">'+btns(pages)+'</div>';
+  });
+  document.querySelectorAll('.srow').forEach(function(r){r.innerHTML=btns(expand(r.dataset.pages))});
+
+  /* lightbox */
+  var lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap');
+  var cur=[], idx=0;
+  function show(){lbImg.src='img/p-'+pad(cur[idx])+'.jpg';lbImg.alt='Slide '+cur[idx];lbCap.textContent='Slide '+cur[idx]+' ('+(idx+1)+' of '+cur.length+')'}
+  function openLb(pages,i){cur=pages;idx=i;show();lb.classList.add('on');document.getElementById('lbClose').focus()}
+  function closeLb(){lb.classList.remove('on')}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.gal button, .srow button');
+    if(b){var sc=b.closest('details')||b.closest('article');var all=[].slice.call(sc.querySelectorAll('button[data-p]'));openLb(all.map(function(x){return +x.dataset.p}),all.indexOf(b));return}
+    if(e.target.id==='lbClose'||e.target===lb)closeLb();
+    if(e.target.id==='lbPrev'){idx=(idx+cur.length-1)%cur.length;show()}
+    if(e.target.id==='lbNext'){idx=(idx+1)%cur.length;show()}
+    var j=e.target.closest('[data-jump]');
+    if(j){e.preventDefault();var t=document.getElementById(j.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'})}
+    if(e.target.closest('nav.side a'))document.body.classList.remove('open');
+  });
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('on'))return;
+    if(e.key==='Escape')closeLb();
+    if(e.key==='ArrowLeft'){idx=(idx+cur.length-1)%cur.length;show()}
+    if(e.key==='ArrowRight'){idx=(idx+1)%cur.length;show()}
+  });
+  document.getElementById('menuBtn').addEventListener('click',function(){document.body.classList.toggle('open')});
+
+  arts.forEach(function(a){a.insertAdjacentHTML('beforeend','<img class="badge" src="img/adt-authorized-dealer.png" alt="ADT Authorized Dealer" loading="lazy">')});
+  /* prev / next */
+  arts.forEach(function(a,i){
+    var p=arts[i-1],n=arts[i+1],h='<div class="pn">';
+    h+=p?'<a href="#'+p.id+'"><small>Previous</small>'+p.dataset.title+'</a>':'<span style="flex:1"></span>';
+    h+=n?'<a href="#'+n.id+'"><small>Next</small>'+n.dataset.title+'</a>':'';
+    a.insertAdjacentHTML('afterend',h+'</div>');
+  });
+  var pns=[].slice.call(document.querySelectorAll('.pn'));
+
+  /* routing */
+  function route(){
+    var id=(location.hash||'#home').slice(1);
+    if(!byId[id])id='home';
+    results.classList.remove('show');
+    arts.forEach(function(a,i){a.classList.toggle('show',a.id===id);pns[i].style.display=a.id===id?'flex':'none'});
+    nav.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.id===id)});
+    document.title=byId[id].dataset.title+' – ADT+ Training Wiki';
+    window.scrollTo(0,0);
+    var on=nav.querySelector('a.on');if(on)on.scrollIntoView({block:'nearest'});
+  }
+  window.addEventListener('hashchange',function(){q.value='';route()});
+  route();
+
+  /* search */
+  var index=arts.map(function(a){return{id:a.id,title:a.dataset.title,group:a.dataset.group,text:a.textContent.replace(/\s+/g,' ').trim()}});
+  function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  q.addEventListener('input',function(){
+    var term=q.value.trim().toLowerCase();
+    if(term.length<2){route();return}
+    var words=term.split(/\s+/),hits=[];
+    index.forEach(function(it){
+      var low=it.text.toLowerCase(),tl=it.title.toLowerCase(),score=0;
+      for(var i=0;i<words.length;i++){
+        var w=words[i];if(low.indexOf(w)<0){score=-1;break}
+        score+=(tl.indexOf(w)>=0?10:0)+Math.min(5,low.split(w).length-1);
+      }
+      if(score>=0)hits.push({it:it,score:score,pos:low.indexOf(words[0])});
+    });
+    hits.sort(function(a,b){return b.score-a.score});
+    arts.forEach(function(a,i){a.classList.remove('show');pns[i].style.display='none'});
+    var h='<h1>'+hits.length+' result'+(hits.length===1?'':'s')+' for “'+esc(q.value)+'”</h1>';
+    if(!hits.length)h+='<p>No pages match. Try a device name, a menu name or a zone number.</p>';
+    hits.slice(0,30).forEach(function(x){
+      var s=Math.max(0,x.pos-70),sn=esc(x.it.text.substr(s,190));
+      words.forEach(function(w){sn=sn.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),function(m){return'<mark>'+m+'</mark>'})});
+      h+='<div class="hit"><a href="#'+x.it.id+'">'+x.it.title+'</a><small>'+x.it.group+'</small><p>'+(s>0?'…':'')+sn+'…</p></div>';
+    });
+    results.innerHTML=h;results.classList.add('show');
+  });
+})();
+</script>
+</body>
+</html>
