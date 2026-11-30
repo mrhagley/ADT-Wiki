@@ -1,0 +1,9 @@
+{
+  "name": "adt-training-wiki",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ADT+ Smart Home Technical Training wiki (static site)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
